@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "develop",
+  "plugins": [
+    "@nx/gradle"
+  ],
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/.nx/pipelines/**/*"
+    ]
+  },
+  "targetDefaults": {
+    "@nx/gradle:gradle": {
+      "inputs": [
+        "default",
+        "^default"
+      ]
+    }
+  }
+}
