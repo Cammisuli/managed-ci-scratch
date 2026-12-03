@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "cloud-6669-console",
+  "plugins": [
+    "@nx/gradle"
+  ],
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/.nx/pipelines/**/*"
+    ]
+  },
+  "targetDefaults": {
+    "@nx/gradle:gradle": {
+      "inputs": [
+        "default",
+        "^default"
+      ]
+    }
+  }
+}

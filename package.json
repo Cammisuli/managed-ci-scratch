@@ -1,0 +1,9 @@
+{
+  "name": "gradle-scratch",
+  "version": "0.0.0",
+  "private": true,
+  "devDependencies": {
+    "@nx/gradle": "24.1.0",
+    "nx": "24.1.0"
+  }
+}
