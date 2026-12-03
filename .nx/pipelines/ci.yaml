@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://cloud.nx.app/nx-cloud/static/schemas/workflow.schema.json
+# Built from what your GitHub Actions CI runs (.github/workflows/ci.yml).
+# Review the steps before merging.
+triggers:
+  pull-requests:
+    event: PR
+    branches: ['cloud-6669-console']
+  pushes:
+    event: PUSH
+    branches: ['cloud-6669-console']
+
+workflows:
+  main:
+    # Main and its workers run on your launch template linux-medium-plus-js.
+    # Setup for main and workers goes in that template's init-steps in .nx/workflows/agents.yaml.
+    runs-on: 'linux-medium-plus-js'
+    # Your GitHub Actions CI distributed tasks to 3 agents: these workers do the same.
+    # https://nx.dev/docs/reference/nx-cloud/ci-config#jobsjobworkers
+    workers: 3
+    # Not carried over from GitHub Actions: actions (actions/setup-java).
+    env:
+      NODE_VERSION: '24'
+    steps:
+      # From .github/workflows/ci.yml (job main)
+      - name: 'Run affected build, test'
+        script: |
+          npx nx affected -t build test
