@@ -12,3 +12,16 @@ launch-templates:
         uses: 'nrwl/nx-cloud-workflows/v5/workflow-steps/checkout/main.yaml'
       - name: Install dependencies
         script: npm install
+  local-gha:
+    resource-class: 'docker_linux_amd64/small'
+    image: 'docker.io/library/nx-agents-base-images:ubuntu24.04-node24.22-v2'
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: Describe the machine
+        script: |
+          echo "init step on $(uname -a)"
+      - name: Checkout
+        uses: 'nrwl/nx-cloud-workflows/v5/workflow-steps/checkout/main.yaml'
+      - name: Install dependencies
+        script: npm install
