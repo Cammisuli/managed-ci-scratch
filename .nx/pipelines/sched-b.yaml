@@ -3,6 +3,9 @@ on:
   hourly:
     event: SCHEDULE
     cron: '15 * * * *'
+  weekly:
+    event: SCHEDULE
+    cron: '0 6 * * 1'
 jobs:
   job:
     runs-on: ubuntu-latest
