@@ -12,8 +12,7 @@ jobs:
       - {id: go, name: setup-go, uses: 'actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff', with: {go-version: '1.22'}}
       - {id: tf, name: setup-terraform, uses: 'hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd'}
       - {id: gs, name: github-script, uses: 'actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b', with: {script: 'return 42;'}}
-      - {id: pf, name: paths-filter, uses: 'dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad', with: {filters: 'src:
-          - "**"'}}
+      - {id: pf, name: paths-filter, uses: 'dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad', with: {filters: "src:\n  - '**'"}
       - {id: pinact, name: pinact, uses: 'suzuki-shunsuke/pinact-action@b1a1f46bb10f2908950d95f626ca8cc109e2cf7d', with: {skip_push: 'true'}}
       - {name: read-outputs, run: 'echo "python=${{ steps.py.outputs.python-version }} go=${{ steps.go.outputs.go-version }} result=${{ steps.gs.outputs.result }} src=${{ steps.pf.outputs.src }}"'}
       - {id: just, name: install-just, uses: 'taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6', with: {tool: just}}
