@@ -35,6 +35,9 @@ jobs:
     steps:
       - {id: just, name: install-just, uses: 'taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6', with: {tool: just}}
       - {name: just-version, run: 'just --version'}
+  tpl:
+    runs-on: local-small
+    steps:
       - {name: nxc-checkout, uses: 'nrwl/nx-cloud-workflows/v6.1.1/workflow-steps/checkout/main.yaml'}
   nxc:
     runs-on: local-small
