@@ -38,7 +38,8 @@ jobs:
   tpl:
     runs-on: local-small
     steps:
-      - {name: nxc-checkout, uses: 'nrwl/nx-cloud-workflows/v6.1.1/workflow-steps/checkout/main.yaml'}
+      - {name: nxc-install-node, uses: 'nrwl/nx-cloud-workflows/v6.1.1/workflow-steps/install-node/main.yaml'}
+      - {name: node-version-tpl, run: 'node --version'}
   nxc:
     runs-on: local-small
     steps:
