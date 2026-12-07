@@ -35,6 +35,10 @@ jobs:
     steps:
       - {id: just, name: install-just, uses: 'taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6', with: {tool: just}}
       - {name: just-version, run: 'just --version'}
+  a7:
+    runs-on: local-small
+    steps:
+      - {id: pinact7, name: pinact-node20, uses: 'suzuki-shunsuke/pinact-action@b1a1f46bb10f2908950d95f626ca8cc109e2cf7d', with: {skip_push: 'true'}}
   tpl:
     runs-on: local-small
     steps:
