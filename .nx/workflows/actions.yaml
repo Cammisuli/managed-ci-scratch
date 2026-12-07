@@ -2,19 +2,37 @@ name: Actions
 on:
   remote-pushes: {event: PUSH, branches: [remote-actions]}
 jobs:
-  acc:
+  a1:
     runs-on: local-small
     steps:
       - {id: helm, name: setup-helm, uses: 'azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4'}
       - {id: uv, name: setup-uv, uses: 'astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e'}
       - {id: pnpm, name: pnpm-setup, uses: 'pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1', with: {version: 9}}
+  a2:
+    runs-on: local-small
+    steps:
       - {id: py, name: setup-python, uses: 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065', with: {python-version: '3.12'}}
+      - {name: read-python, run: 'echo "python=${{ steps.py.outputs.python-version }}"'}
+  a3:
+    runs-on: local-small
+    steps:
       - {id: go, name: setup-go, uses: 'actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff', with: {go-version: '1.22'}}
+      - {name: read-go, run: 'echo "go=${{ steps.go.outputs.go-version }}"'}
       - {id: tf, name: setup-terraform, uses: 'hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd'}
+  a4:
+    runs-on: local-small
+    steps:
       - {id: gs, name: github-script, uses: 'actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b', with: {script: 'return 42;'}}
+      - {name: read-result, run: 'echo "result=${{ steps.gs.outputs.result }}"'}
       - {id: pf, name: paths-filter, uses: 'dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad', with: {filters: "src:\n  - '**'"}}
+      - {name: read-filter, run: 'echo "src=${{ steps.pf.outputs.src }}"'}
+  a5:
+    runs-on: local-small
+    steps:
       - {id: pinact, name: pinact, uses: 'suzuki-shunsuke/pinact-action@b1a1f46bb10f2908950d95f626ca8cc109e2cf7d', with: {skip_push: 'true'}}
-      - {name: read-outputs, run: 'echo "python=${{ steps.py.outputs.python-version }} go=${{ steps.go.outputs.go-version }} result=${{ steps.gs.outputs.result }} src=${{ steps.pf.outputs.src }}"'}
+  a6:
+    runs-on: local-small
+    steps:
       - {id: just, name: install-just, uses: 'taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6', with: {tool: just}}
       - {name: just-version, run: 'just --version'}
       - {name: nxc-checkout, uses: 'nrwl/nx-cloud-workflows/v6.1.1/workflow-steps/checkout/main.yaml'}
