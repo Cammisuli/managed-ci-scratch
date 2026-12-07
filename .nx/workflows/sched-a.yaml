@@ -2,7 +2,7 @@ name: sched-a
 on:
   nightly:
     event: SCHEDULE
-    cron: '*/5 * * * *'
+    cron: '0 3 * * *'
 jobs:
   job:
     runs-on: ubuntu-latest
