@@ -1,0 +1,8 @@
+name: Pin
+on:
+  pin-pushes: {event: PUSH, branches: [remote-pin]}
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - {name: unpinned, uses: 'actions/setup-go@v5', with: {go-version: '1.22'}}
