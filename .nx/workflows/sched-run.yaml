@@ -1,0 +1,20 @@
+name: sched-run
+on:
+  nightly:
+    event: SCHEDULE
+    cron: '0 3 * * *'
+  pushes:
+    event: PUSH
+    branches:
+      - main
+jobs:
+  job:
+    runs-on: linux-medium-js
+    steps:
+      - name: Create a CIPE
+        run: npx nx show projects
+      - name: Event name
+        run: echo event_name=${{ nxcloud.event_name }}
+      - name: Scheduled only
+        if: nxcloud.event_name == 'schedule'
+        run: echo scheduled-step-ran
