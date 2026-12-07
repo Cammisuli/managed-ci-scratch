@@ -1,0 +1,26 @@
+# CLOUD-6633 verification, scenario C: the existing cache step still restores after the storage change.
+on:
+  cache-pushes:
+    event: PUSH
+    branches:
+      - artifacts-cache
+
+jobs:
+  cache:
+    name: Cache step restore
+    runs-on: local-small
+    steps:
+      - name: Restore cache
+        uses: nrwl/nx-cloud-workflows/v6.1.1/workflow-steps/cache/main.yaml
+        with:
+          key: artifacts-cache-demo-v1
+          paths: cached-dir
+      - name: List cached path right after the cache step
+        run: |
+          echo "--- ls cached-dir/marker.txt after restore step"
+          ls -la cached-dir/marker.txt || echo "no marker.txt yet"
+      - name: Create the cached file if missing
+        run: |
+          mkdir -p cached-dir
+          [ -f cached-dir/marker.txt ] || echo "created-by-$NX_CLOUD_SHA" > cached-dir/marker.txt
+          cat cached-dir/marker.txt
