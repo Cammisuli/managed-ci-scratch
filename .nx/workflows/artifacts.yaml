@@ -1,4 +1,4 @@
-# CLOUD-6633 verification: name-to-name artifact hand-off between jobs of one run.
+# CLOUD-6633 verification, scenario B: a new push whose only job downloads `dist`; nothing in this push uploads it.
 on:
   artifacts-pushes:
     event: PUSH
@@ -6,56 +6,12 @@ on:
       - artifacts-verify
 
 jobs:
-  build:
-    name: Build and upload dist
+  lonely:
+    name: Download dist with no upload in this run
     runs-on: local-small
-    steps:
-      - name: Write dist
-        run: |
-          mkdir -p dist/sub
-          echo "hello-$NX_CLOUD_SHA" > dist/a.txt
-          echo "nested" > dist/sub/b.txt
-      - name: Upload dist
-        uses: nrwl/nx-cloud-workflows/4ec93208b557a34fd672c018ff7d2470c696bb12/workflow-steps/upload-artifact/main.yaml
-        with:
-          name: dist
-          path: dist
-
-  test:
-    name: Download dist and read it
-    runs-on: local-small
-    needs: build
     steps:
       - name: Download dist
         uses: nrwl/nx-cloud-workflows/4ec93208b557a34fd672c018ff7d2470c696bb12/workflow-steps/download-artifact/main.yaml
         with:
           name: dist
-          path: dist
-      - name: List dist
-        run: find dist
-      - name: Read dist/a.txt
-        run: cat dist/a.txt
-
-  missing:
-    name: Download an artifact nobody uploaded
-    runs-on: local-small
-    needs: build
-    steps:
-      - name: Download nope
-        uses: nrwl/nx-cloud-workflows/4ec93208b557a34fd672c018ff7d2470c696bb12/workflow-steps/download-artifact/main.yaml
-        with:
-          name: nope
-
-  badname:
-    name: Upload with an invalid name
-    runs-on: local-small
-    steps:
-      - name: Write dist
-        run: |
-          mkdir -p dist
-          echo x > dist/a.txt
-      - name: Upload a/b
-        uses: nrwl/nx-cloud-workflows/4ec93208b557a34fd672c018ff7d2470c696bb12/workflow-steps/upload-artifact/main.yaml
-        with:
-          name: a/b
           path: dist
