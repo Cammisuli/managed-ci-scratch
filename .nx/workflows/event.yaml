@@ -1,3 +1,3 @@
 name: Event
 on: {pull-requests: {event: PR}, event-pushes: {event: PUSH, branches: [event-push]}}
-jobs: {show: {runs-on: ubuntu-latest, steps: [{name: pr-number, run: 'node -p "require(process.env.GITHUB_EVENT_PATH).pull_request.number"'}, {name: head-sha, run: 'echo ${{ github.event.pull_request.head.sha }}'}, {name: merge-sha, run: 'echo "$GITHUB_SHA"'}, {name: push-range, run: 'node -p "const e=require(process.env.GITHUB_EVENT_PATH); e.before+\"\\n\"+e.after"'}]}}
+jobs: {show: {runs-on: ubuntu-latest, steps: [{name: pr-number, if: "github.event_name == 'pull_request'", run: 'node -p "require(process.env.GITHUB_EVENT_PATH).pull_request.number"'}, {name: head-sha, if: "github.event_name == 'pull_request'", run: 'echo ${{ github.event.pull_request.head.sha }}'}, {name: merge-sha, run: 'echo "$GITHUB_SHA"'}, {name: push-range, if: "github.event_name == 'push'", run: 'node -p "const e=require(process.env.GITHUB_EVENT_PATH); e.before+\"\\n\"+e.after"'}]}}
