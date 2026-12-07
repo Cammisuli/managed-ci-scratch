@@ -1,0 +1,78 @@
+# CLOUD-6633 phase 2 verification: upload path rules.
+on:
+  artifacts-path-rules-pushes:
+    event: PUSH
+    branches:
+      - artifacts-path-rules
+
+jobs:
+  build:
+    name: Build and upload dist
+    runs-on: local-small
+    steps:
+      - name: Write files
+        run: |
+          mkdir -p dist/a dist/b
+          echo js > dist/a/x.js
+          echo map > dist/a/x.js.map
+          echo y > dist/b/y.txt
+          echo secret > dist/b/.env
+          echo "target-$NX_CLOUD_SHA" > target.txt
+          ln -s ../../target.txt dist/b/link.txt
+      - name: Upload dist
+        uses: nrwl/nx-cloud-workflows/e6ef298c902bc525109f195fa6e6518d2339f6b7/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: dist
+          path: |
+            dist/a/**
+            !dist/a/*.map
+            dist/b
+      - name: Upload hidden
+        uses: nrwl/nx-cloud-workflows/e6ef298c902bc525109f195fa6e6518d2339f6b7/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: hidden
+          path: dist/b
+          include-hidden-files: true
+
+  test:
+    name: Download and inspect
+    runs-on: local-small
+    needs: build
+    steps:
+      - name: Download dist
+        uses: nrwl/nx-cloud-workflows/e6ef298c902bc525109f195fa6e6518d2339f6b7/workflow-steps/download-artifact/main.yaml
+        with:
+          name: dist
+          path: out
+      - name: Download hidden
+        uses: nrwl/nx-cloud-workflows/e6ef298c902bc525109f195fa6e6518d2339f6b7/workflow-steps/download-artifact/main.yaml
+        with:
+          name: hidden
+          path: out-h
+      - name: Find files
+        run: find out out-h
+      - name: Not a symlink
+        run: test ! -L out/b/link.txt
+      - name: Read link
+        run: cat out/b/link.txt
+
+  none-warn:
+    name: Upload matching nothing warns
+    runs-on: local-small
+    steps:
+      - name: Upload nothing
+        uses: nrwl/nx-cloud-workflows/e6ef298c902bc525109f195fa6e6518d2339f6b7/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: nothing
+          path: nothing/**
+
+  none-error:
+    name: Upload matching nothing errors
+    runs-on: local-small
+    steps:
+      - name: Upload nothing
+        uses: nrwl/nx-cloud-workflows/e6ef298c902bc525109f195fa6e6518d2339f6b7/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: nothing
+          path: nothing/**
+          if-no-files-found: error
