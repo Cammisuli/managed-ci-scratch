@@ -1,0 +1,3 @@
+name: Local
+on: {composite-pushes: {event: PUSH, branches: [composite-local]}}
+jobs: {run: {runs-on: local-small, steps: [{id: outer, name: outer, uses: ./.github/actions/outer, with: {greeting: hi}}, {name: read-output, run: 'echo "got=${{ steps.outer.outputs.word }}"'}, {name: skipped-composite, if: 'false', uses: ./.github/actions/outer}, {name: after-skip, run: 'echo after-skip'}]}}

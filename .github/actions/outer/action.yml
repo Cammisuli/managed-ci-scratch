@@ -1,0 +1,4 @@
+name: Outer
+inputs: {greeting: {default: hello}}
+outputs: {word: {value: '${{ steps.inner.outputs.word }}'}}
+runs: {using: composite, steps: [{shell: bash, run: 'echo "outer says ${{ inputs.greeting }}"'}, {id: inner, uses: ./.github/actions/inner, with: {who: '${{ inputs.greeting }}-world'}}]}

@@ -1,0 +1,4 @@
+name: Inner
+inputs: {who: {required: true}}
+outputs: {word: {value: '${{ steps.make.outputs.word }}'}}
+runs: {using: composite, steps: [{id: make, shell: bash, run: 'echo "inner got ${{ inputs.who }}"; echo "word=${{ inputs.who }}" >> "$GITHUB_OUTPUT"'}]}
