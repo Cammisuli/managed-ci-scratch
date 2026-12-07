@@ -1,0 +1,64 @@
+name: sched-many
+on:
+  t1:
+    event: SCHEDULE
+    cron: '0 1 * * *'
+  t2:
+    event: SCHEDULE
+    cron: '0 2 * * *'
+  t3:
+    event: SCHEDULE
+    cron: '0 3 * * *'
+  t4:
+    event: SCHEDULE
+    cron: '0 4 * * *'
+  t5:
+    event: SCHEDULE
+    cron: '0 5 * * *'
+  t6:
+    event: SCHEDULE
+    cron: '0 6 * * *'
+  t7:
+    event: SCHEDULE
+    cron: '0 7 * * *'
+  t8:
+    event: SCHEDULE
+    cron: '0 8 * * *'
+  t9:
+    event: SCHEDULE
+    cron: '0 9 * * *'
+  t10:
+    event: SCHEDULE
+    cron: '0 10 * * *'
+  t11:
+    event: SCHEDULE
+    cron: '0 11 * * *'
+  t12:
+    event: SCHEDULE
+    cron: '0 12 * * *'
+  t13:
+    event: SCHEDULE
+    cron: '0 13 * * *'
+  t14:
+    event: SCHEDULE
+    cron: '0 14 * * *'
+  t15:
+    event: SCHEDULE
+    cron: '0 15 * * *'
+  t16:
+    event: SCHEDULE
+    cron: '0 16 * * *'
+  t17:
+    event: SCHEDULE
+    cron: '0 17 * * *'
+  t18:
+    event: SCHEDULE
+    cron: '0 18 * * *'
+  t19:
+    event: SCHEDULE
+    cron: '0 19 * * *'
+jobs:
+  job:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo scheduled
