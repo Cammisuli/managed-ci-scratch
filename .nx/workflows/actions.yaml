@@ -49,7 +49,7 @@ jobs:
   cache:
     runs-on: local-small
     steps:
-      - {name: cache, uses: 'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830', with: {path: '~/.cache/x', key: 'phase3-cache-fixed-r1'}}
+      - {name: cache, uses: 'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830', with: {path: '~/.cache/x', key: 'phase3-cache-fixed-r2'}}
       - {name: write-cache-dir, run: 'mkdir -p ~/.cache/x && echo hi > ~/.cache/x/f'}
   docker:
     runs-on: local-small
