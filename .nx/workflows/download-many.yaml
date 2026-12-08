@@ -1,0 +1,107 @@
+# CLOUD-6633 phase 4 verification: download many.
+on:
+  artifacts-download-many-pushes:
+    event: PUSH
+    branches:
+      - artifacts-download-many
+
+jobs:
+  up:
+    name: Upload three
+    runs-on: local-small
+    steps:
+      - name: Write files
+        run: |
+          mkdir -p report-a report-b other
+          echo a > report-a/a.txt
+          echo b > report-b/b.txt
+          echo o > other/o.txt
+      - name: Upload report-a
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: report-a
+          path: report-a
+      - name: Upload report-b
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: report-b
+          path: report-b
+      - name: Upload other
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: other
+          path: other
+
+  ids:
+    name: Download by id
+    runs-on: local-small
+    needs: up
+    steps:
+      - name: Write solo
+        run: |
+          mkdir -p solo
+          echo s > solo/s.txt
+      - name: Upload solo
+        id: s
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: solo
+          path: solo
+      - name: Download by id
+        id: dl
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+        with:
+          artifact-ids: ${{ steps.s.outputs.artifact-id }}
+          path: ids
+      - name: Echo path
+        run: echo path=${{ steps.dl.outputs.download-path }}
+      - name: Find
+        run: find ids -type f
+
+  all:
+    name: Download all
+    runs-on: local-small
+    needs: [up, ids]
+    steps:
+      - name: Download all
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+        with:
+          path: all
+      - name: Find
+        run: find all -type f | sort
+
+  pat:
+    name: Download by pattern
+    runs-on: local-small
+    needs: [up, ids]
+    steps:
+      - name: Download pattern
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+        with:
+          pattern: report-*
+          path: pat
+      - name: Find
+        run: find pat -type f | sort
+
+  merge:
+    name: Download merged
+    runs-on: local-small
+    needs: [up, ids]
+    steps:
+      - name: Download merged
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+        with:
+          pattern: report-*
+          merge-multiple: true
+          path: merged
+      - name: Find
+        run: find merged -type f | sort
+
+  bad:
+    name: Download with run-id
+    runs-on: local-small
+    steps:
+      - name: Download run-id
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+        with:
+          run-id: 123
