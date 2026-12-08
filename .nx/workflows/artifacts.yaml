@@ -51,7 +51,7 @@ jobs:
       - name: Write v1
         run: |
           mkdir -p ow
-          echo v1 > ow/o.txt
+          head -c 4096 /dev/urandom > ow/o.txt
       - name: Upload v1
         id: ow1
         uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
