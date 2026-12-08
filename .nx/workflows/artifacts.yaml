@@ -1,0 +1,84 @@
+# CLOUD-6633 phase 3 verification: artifact records on the run.
+on:
+  artifacts-records-pushes:
+    event: PUSH
+    branches:
+      - artifacts-records
+
+jobs:
+  build:
+    name: Upload with outputs
+    runs-on: local-small
+    steps:
+      - name: Write files
+        run: |
+          mkdir -p dist
+          echo js > dist/x.js
+      - name: Upload dist
+        id: up
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: dist
+          path: dist
+          retention-days: 5
+          compression-level: 0
+      - name: Echo outputs
+        run: echo id=${{ steps.up.outputs.artifact-id }} digest=${{ steps.up.outputs.artifact-digest }} url=${{ steps.up.outputs.artifact-url }}
+
+  dup:
+    name: Same name twice
+    runs-on: local-small
+    steps:
+      - name: Write files
+        run: |
+          mkdir -p dup
+          echo d > dup/d.txt
+      - name: Upload first
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: twice
+          path: dup
+      - name: Upload second
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: twice
+          path: dup
+
+  ow:
+    name: Overwrite
+    runs-on: local-small
+    steps:
+      - name: Write v1
+        run: |
+          mkdir -p ow
+          echo v1 > ow/o.txt
+      - name: Upload v1
+        id: ow1
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: ow
+          path: ow
+      - name: Write v2
+        run: echo v2 > ow/o.txt
+      - name: Upload v2
+        id: ow2
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: ow
+          path: ow
+          overwrite: true
+      - name: Echo ids
+        run: echo ow1=${{ steps.ow1.outputs.artifact-id }} ow2=${{ steps.ow2.outputs.artifact-id }}
+
+  ow-read:
+    name: Read overwritten
+    runs-on: local-small
+    needs: ow
+    steps:
+      - name: Download ow
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+        with:
+          name: ow
+          path: out
+      - name: Cat
+        run: cat out/o.txt
