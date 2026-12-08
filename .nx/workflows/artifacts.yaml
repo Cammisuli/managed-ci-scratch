@@ -24,6 +24,16 @@ jobs:
           compression-level: 0
       - name: Echo outputs
         run: echo id=${{ steps.up.outputs.artifact-id }} digest=${{ steps.up.outputs.artifact-digest }} url=${{ steps.up.outputs.artifact-url }}
+      - name: Write many
+        run: |
+          mkdir -p many
+          for i in $(seq -w 1 80); do echo "file $i" > many/f0$i.txt; done
+          ls many | head -3
+      - name: Upload many
+        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: many
+          path: many
 
   dup:
     name: Same name twice
