@@ -1,0 +1,8 @@
+name: hello-nx
+description: Nx step template with using node, read from the workspace
+inputs:
+  - name: who
+    default: nx
+definition:
+  using: node
+  main: .nx/steps/hello-nx/main.js

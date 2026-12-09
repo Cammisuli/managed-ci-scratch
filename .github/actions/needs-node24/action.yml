@@ -1,0 +1,5 @@
+name: needs-node24
+description: Local node24 action, expected to fail on a Node 20 image
+runs:
+  using: node24
+  main: main.js
