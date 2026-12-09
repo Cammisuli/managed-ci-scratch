@@ -1,0 +1,9 @@
+name: init-marker
+description: Local composite run from init-steps
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        echo "INIT-COMPOSITE-MARKER from ./.github/actions/init-marker in $PWD"
+        echo "init-composite-ran" > /tmp/init-composite-marker.txt

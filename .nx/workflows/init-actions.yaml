@@ -1,0 +1,57 @@
+name: Init actions
+on:
+  init-actions-pushes: {event: PUSH, branches: [init-actions]}
+launch-templates:
+  init-tpl:
+    resource-class: 'docker_linux_amd64/small'
+    image: 'ubuntu24.04-node24.22-v2'
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: Checkout
+        uses: 'nrwl/nx-cloud-workflows/v5/workflow-steps/checkout/main.yaml'
+      - name: nxc-install-node
+        uses: 'nx-cloud/install-node@5655c2bc5ccb62a86fdb036daa9db961720e1bc9'
+      - id: gs
+        name: github-script
+        uses: 'actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b'
+        with:
+          script: |
+            console.log('INIT-GITHUB-SCRIPT-MARKER');
+            require('fs').writeFileSync('/tmp/init-gs-marker.txt', 'gs-ran');
+            return 42;
+jobs:
+  inline:
+    resource-class: 'docker_linux_amd64/small'
+    image: 'ubuntu24.04-node24.22-v2'
+    init-steps:
+      - name: Checkout
+        uses: 'nrwl/nx-cloud-workflows/v5/workflow-steps/checkout/main.yaml'
+      - id: py
+        name: setup-python
+        uses: 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065'
+        with:
+          python-version: '3.12'
+      - name: local-composite
+        uses: ./.github/actions/init-marker
+      - id: cache
+        name: cache
+        uses: 'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830'
+        with:
+          path: ~/.cache/init-x
+          key: init-actions-cache-r1
+    steps:
+      - name: evidence
+        run: |
+          echo "python=$(python --version 2>&1) at $(command -v python)"
+          echo "python3=$(python3 --version 2>&1) at $(command -v python3)"
+          echo "composite-marker=$(cat /tmp/init-composite-marker.txt 2>&1)"
+          echo "HOME=$HOME"
+          mkdir -p ~/.cache/init-x && echo hi > ~/.cache/init-x/f
+  tpl:
+    runs-on: init-tpl
+    steps:
+      - name: evidence
+        run: |
+          echo "node=$(node --version)"
+          echo "gs-marker=$(cat /tmp/init-gs-marker.txt 2>&1)"
