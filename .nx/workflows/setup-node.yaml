@@ -1,0 +1,68 @@
+name: Setup node
+on:
+  setup-node-pushes: {event: PUSH, branches: [setup-node]}
+launch-templates:
+  sn-n24:
+    resource-class: 'docker_linux_amd64/small'
+    image: 'docker.io/library/nx-agents-base-images:ubuntu24.04-node24.22-v3'
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: Checkout
+        uses: 'nrwl/nx-cloud-workflows/v5/workflow-steps/checkout/main.yaml'
+      - name: Install dependencies
+        script: npm install
+  sn-n20:
+    resource-class: 'docker_linux_amd64/small'
+    image: 'docker.io/library/managed-ci-demo-node:20-bookworm'
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: Checkout
+        uses: 'nrwl/nx-cloud-workflows/v5/workflow-steps/checkout/main.yaml'
+      - name: Install dependencies
+        script: npm install
+jobs:
+  v5-n24:
+    runs-on: sn-n24
+    steps:
+      - {id: sn, name: setup-node-v5, uses: 'actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444', with: {node-version: '22'}}
+      - name: evidence
+        run: |
+          echo "EV node=$(node --version) which=$(which node)"
+          echo "EV output=${{ steps.sn.outputs.node-version }}"
+          echo "EV PATH=$PATH"
+          echo "EV RUNNER_TOOL_CACHE=$RUNNER_TOOL_CACHE"
+  v4-n20:
+    runs-on: sn-n20
+    steps:
+      - {id: sn, name: setup-node-v4, uses: 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020', with: {node-version: '20.18.0'}}
+      - name: evidence
+        run: |
+          echo "EV node=$(node --version) which=$(which node)"
+          echo "EV output=${{ steps.sn.outputs.node-version }}"
+          echo "EV PATH=$PATH"
+          echo "EV RUNNER_TOOL_CACHE=$RUNNER_TOOL_CACHE"
+  v5-cache:
+    runs-on: sn-n24
+    steps:
+      - {id: sn, name: setup-node-v5-cache, uses: 'actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444', with: {node-version: '22', cache: npm}}
+      - name: evidence
+        run: |
+          echo "EV node=$(node --version) which=$(which node)"
+          echo "EV output=${{ steps.sn.outputs.node-version }} cache-hit=${{ steps.sn.outputs.cache-hit }}"
+          echo "EV npm-cache=$(npm config get cache)"
+  v5-nvmrc:
+    runs-on: sn-n24
+    steps:
+      - {id: sn, name: setup-node-v5-nvmrc, uses: 'actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444', with: {node-version-file: '.nvmrc'}}
+      - name: evidence
+        run: |
+          echo "EV nvmrc=$(cat .nvmrc) node=$(node --version) which=$(which node)"
+          echo "EV output=${{ steps.sn.outputs.node-version }}"
+  v5-on-n20:
+    runs-on: sn-n20
+    steps:
+      - {id: sn, name: setup-node-v5-on-node20, uses: 'actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444', with: {node-version: '22'}}
+      - name: evidence
+        run: echo "EV node=$(node --version)"
