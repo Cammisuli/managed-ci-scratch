@@ -30,7 +30,8 @@ jobs:
           echo "EV nx=$(npx nx --version 2>&1 | tr '\n' ' ')"
           echo "EV node_modules=$(ls node_modules | wc -l)"
       - name: affected
-        run: npx nx show projects --affected 2>&1 | sed 's/^/EV affected: /'
+        run: |
+          npx nx show projects --affected 2>&1 | sed 's/^/EV affected: /'
   a-checkout-depth0:
     resource-class: 'docker_linux_amd64/medium'
     image: 'ubuntu24.04-node24.22-v3'
@@ -59,7 +60,8 @@ jobs:
           echo "EV nx=$(npx nx --version 2>&1 | tr '\n' ' ')"
           echo "EV node_modules=$(ls node_modules | wc -l)"
       - name: affected
-        run: npx nx show projects --affected 2>&1 | sed 's/^/EV affected: /'
+        run: |
+          npx nx show projects --affected 2>&1 | sed 's/^/EV affected: /'
   b-workers:
     resource-class: 'docker_linux_amd64/medium'
     image: 'ubuntu24.04-node24.22-v3'
