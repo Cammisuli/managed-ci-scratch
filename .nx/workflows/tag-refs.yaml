@@ -11,6 +11,8 @@ launch-templates:
     init-steps:
       - name: Checkout
         uses: 'nx-cloud/checkout@v6.1'
+      - name: Install dependencies
+        script: npm install
 jobs:
   tag-refs:
     runs-on: tag-n24
