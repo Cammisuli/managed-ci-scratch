@@ -17,7 +17,7 @@ jobs:
   tag-refs:
     runs-on: tag-n24
     steps:
-      - {id: sn, name: setup-node-v4-tag, uses: 'actions/setup-node@v4', with: {node-version: '20.18.0'}}
+      - {id: sn, name: setup-node-v4-sha, uses: 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020', with: {node-version: '20.18.0'}}
       - name: evidence
         run: |
           echo "EV node=$(node --version) output=${{ steps.sn.outputs.node-version }}"
