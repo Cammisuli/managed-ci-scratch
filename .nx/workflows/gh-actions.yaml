@@ -1,0 +1,113 @@
+# Proof: GitHub's actions/checkout and actions/setup-node left in place (not converted to nx-cloud steps).
+name: GH actions checkout
+on:
+  gh-actions-prs: {event: PR}
+jobs:
+  a-checkout-default:
+    resource-class: 'docker_linux_amd64/medium'
+    image: 'ubuntu24.04-node24.22-v3'
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: actions-checkout-v5
+        uses: 'actions/checkout@v5'
+      - name: actions-setup-node-v5
+        uses: 'actions/setup-node@v5'
+        with: {node-version: '24'}
+      - name: npm-ci
+        run: npm ci
+    steps:
+      - name: evidence
+        run: |
+          echo "EV head=$(git rev-parse HEAD)"
+          echo "EV log=$(git log -1 --format='%H parents=%P subject=%s')"
+          echo "EV GITHUB_SHA=$GITHUB_SHA GITHUB_REF=$GITHUB_REF GITHUB_HEAD_REF=$GITHUB_HEAD_REF GITHUB_BASE_REF=$GITHUB_BASE_REF"
+          echo "EV shallow=$(git rev-parse --is-shallow-repository) commits=$(git rev-list --count HEAD)"
+          echo "EV branches=$(git branch -a | tr '\n' ' ')"
+          echo "EV remote=$(git remote -v | sed -E 's#://[^@/]*@#://***@#' | tr '\n' ' ')"
+          echo "EV NX_BASE=${NX_BASE:-<unset>} NX_HEAD=${NX_HEAD:-<unset>}"
+          echo "EV node=$(node --version) which=$(which node)"
+          echo "EV nx=$(npx nx --version 2>&1 | tr '\n' ' ')"
+          echo "EV node_modules=$(ls node_modules | wc -l)"
+      - name: affected
+        run: |
+          npx nx show projects --affected 2>&1 | sed 's/^/EV affected: /'
+  a-checkout-depth0:
+    resource-class: 'docker_linux_amd64/medium'
+    image: 'ubuntu24.04-node24.22-v3'
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: actions-checkout-v5-depth0
+        uses: 'actions/checkout@v5'
+        with: {fetch-depth: 0}
+      - name: actions-setup-node-v5
+        uses: 'actions/setup-node@v5'
+        with: {node-version: '24'}
+      - name: npm-ci
+        run: npm ci
+    steps:
+      - name: evidence
+        run: |
+          echo "EV head=$(git rev-parse HEAD)"
+          echo "EV log=$(git log -1 --format='%H parents=%P subject=%s')"
+          echo "EV GITHUB_SHA=$GITHUB_SHA GITHUB_REF=$GITHUB_REF GITHUB_HEAD_REF=$GITHUB_HEAD_REF GITHUB_BASE_REF=$GITHUB_BASE_REF"
+          echo "EV shallow=$(git rev-parse --is-shallow-repository) commits=$(git rev-list --count HEAD)"
+          echo "EV branches=$(git branch -a | tr '\n' ' ')"
+          echo "EV remote=$(git remote -v | sed -E 's#://[^@/]*@#://***@#' | tr '\n' ' ')"
+          echo "EV NX_BASE=${NX_BASE:-<unset>} NX_HEAD=${NX_HEAD:-<unset>}"
+          echo "EV node=$(node --version) which=$(which node)"
+          echo "EV nx=$(npx nx --version 2>&1 | tr '\n' ' ')"
+          echo "EV node_modules=$(ls node_modules | wc -l)"
+      - name: affected
+        run: |
+          npx nx show projects --affected 2>&1 | sed 's/^/EV affected: /'
+  b-workers:
+    resource-class: 'docker_linux_amd64/medium'
+    image: 'ubuntu24.04-node24.22-v3'
+    workers: 1
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: actions-checkout-v5
+        uses: 'actions/checkout@v5'
+      - name: actions-setup-node-v5
+        uses: 'actions/setup-node@v5'
+        with: {node-version: '24'}
+      - name: npm-ci
+        run: npm ci
+      - name: init-evidence
+        run: echo "EV init host=$(hostname) head=$(git rev-parse HEAD) shallow=$(git rev-parse --is-shallow-repository) node=$(node --version)"
+    steps:
+      - name: evidence
+        run: |
+          echo "EV head=$(git rev-parse HEAD) GITHUB_SHA=$GITHUB_SHA GITHUB_REF=$GITHUB_REF"
+          echo "EV NX_BASE=${NX_BASE:-<unset>} NX_HEAD=${NX_HEAD:-<unset>}"
+      - name: run-many
+        run: npx nx run-many -t test
+  c-mixed:
+    resource-class: 'docker_linux_amd64/medium'
+    image: 'ubuntu24.04-node24.22-v3'
+    env:
+      HOME: /tmp
+    init-steps:
+      - name: nx-cloud-checkout
+        uses: 'nx-cloud/checkout@v6.1'
+      - name: npm-ci
+        run: npm ci
+    steps:
+      - name: before
+        run: |
+          echo "EV before head=$(git rev-parse HEAD) shallow=$(git rev-parse --is-shallow-repository) node_modules=$(ls node_modules | wc -l)"
+          echo "EV before remote=$(git remote -v | sed -E 's#://[^@/]*@#://***@#' | tr '\n' ' ')"
+          echo "EV NX_BASE=${NX_BASE:-<unset>} NX_HEAD=${NX_HEAD:-<unset>}"
+          touch untracked-marker.txt
+      - name: actions-checkout-v5-again
+        uses: 'actions/checkout@v5'
+      - name: after
+        run: |
+          echo "EV after head=$(git rev-parse HEAD) shallow=$(git rev-parse --is-shallow-repository)"
+          echo "EV after node_modules=$(ls node_modules 2>/dev/null | wc -l) marker=$(test -f untracked-marker.txt && echo kept || echo removed)"
+          echo "EV after remote=$(git remote -v | sed -E 's#://[^@/]*@#://***@#' | tr '\n' ' ')"
+          echo "EV after nx=$(npx nx --version 2>&1 | tr '\n' ' ')"
+          npx nx show projects --affected 2>&1 | sed 's/^/EV after affected: /'
