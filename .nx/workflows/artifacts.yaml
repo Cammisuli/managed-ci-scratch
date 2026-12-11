@@ -1,0 +1,64 @@
+# Pipeline artifacts demo: one job uploads, two later jobs download.
+on:
+  demo-pushes:
+    event: PUSH
+    branches:
+      - artifacts-demo
+
+jobs:
+  build:
+    name: Build
+    runs-on: local-small
+    steps:
+      - name: Build the app
+        run: |
+          mkdir -p dist/assets coverage
+          echo "<h1>Hello from $NX_CLOUD_SHA</h1>" > dist/index.html
+          echo "console.log('app');" > dist/main.js
+          echo "body { margin: 0 }" > dist/assets/styles.css
+          echo "<h1>Coverage: 92%</h1>" > coverage/index.html
+          printf 'SF:src/main.ts\nLF:25\nLH:23\nend_of_record\n' > coverage/lcov.info
+      - name: Upload dist
+        id: dist
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: dist
+          path: dist
+      - name: Upload coverage
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: coverage
+          path: coverage
+      - name: Show the dist artifact
+        run: |
+          echo "artifact-id:  ${{ steps.dist.outputs.artifact-id }}"
+          echo "artifact-url: ${{ steps.dist.outputs.artifact-url }}"
+
+  test:
+    name: Test
+    runs-on: local-small
+    needs: build
+    steps:
+      - name: Download dist
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/download-artifact/main.yaml
+        with:
+          name: dist
+          path: dist
+      - name: Check dist
+        run: |
+          find dist -type f
+          cat dist/index.html
+
+  report:
+    name: Report
+    runs-on: local-small
+    needs: build
+    steps:
+      - name: Download every artifact
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/download-artifact/main.yaml
+        with:
+          pattern: '*'
+          merge-multiple: false
+          path: all
+      - name: List artifacts
+        run: find all -type f | sort
