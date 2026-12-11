@@ -82,8 +82,13 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
 
       - name: Toolchain report
         run: |
@@ -97,7 +102,8 @@ jobs:
             echo "| astral-sh/setup-uv | $(uv --version) |"
             echo "| actions/setup-go | $(go version) |"
             echo "| oven-sh/setup-bun | bun $(bun --version) |"
-            echo "| dtolnay/rust-toolchain | $(rustc --version) |"
+            echo "| hashicorp/setup-terraform | $(terraform version | head -1) |"
+            echo "| azure/setup-helm | helm $(helm version --short) |"
             echo
             echo "Greeting from the local composite action: ${{ steps.greet.outputs.greeting }}"
             echo
