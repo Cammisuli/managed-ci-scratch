@@ -1,6 +1,0 @@
-pipelines:
-  - changed-files:
-      - any-glob-to-any-file: '.nx/workflows/**'
-actions:
-  - changed-files:
-      - any-glob-to-any-file: '.github/actions/**'

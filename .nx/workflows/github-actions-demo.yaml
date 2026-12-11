@@ -90,7 +90,33 @@ jobs:
       - name: Set up Helm
         uses: azure/setup-helm@v4
 
-      - name: Toolchain report
+      - name: Run Python
+        run: python demo/hello.py
+
+      - name: Run a script with uv (installs rich on the fly)
+        run: uv run demo/rich_table.py
+
+      - name: Run Go
+        working-directory: demo/go
+        run: go run .
+
+      - name: Run TypeScript with Bun
+        run: bun demo/hello.ts
+
+      - name: Apply a Terraform config
+        working-directory: demo/terraform
+        run: |
+          terraform init -input=false
+          terraform apply -auto-approve -input=false
+          echo "message=$(terraform output -raw message)" >> "$GITHUB_OUTPUT"
+        id: terraform
+
+      - name: Render a Helm chart
+        run: |
+          helm create demo-chart > /dev/null
+          helm template demo ./demo-chart --set replicaCount=3 | grep -E '^kind:|replicas:'
+
+      - name: Summary
         run: |
           {
             echo "## Toolchains installed by GitHub Actions on Nx Cloud CI"
@@ -105,34 +131,10 @@ jobs:
             echo "| hashicorp/setup-terraform | $(terraform version | head -1) |"
             echo "| azure/setup-helm | helm $(helm version --short) |"
             echo
-            echo "Greeting from the local composite action: ${{ steps.greet.outputs.greeting }}"
+            echo "Terraform said: ${{ steps.terraform.outputs.message }}"
             echo
-            echo "Run on \`$GITHUB_SHA\` for PR #${{ steps.pr.outputs.number }}."
-          } > report.md
-          cat report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Comment on the pull request
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('node:fs')
-            const marker = '<!-- nx-cloud-ci-demo -->'
-            const body = `${marker}\n${fs.readFileSync('report.md', 'utf8')}`
-            const { owner, repo } = context.repo
-            const issue_number = context.payload.pull_request.number
-            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number })
-            const existing = comments.find((c) => c.body.includes(marker))
-            if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body })
-              core.info(`Updated comment ${existing.html_url}`)
-            } else {
-              const { data } = await github.rest.issues.createComment({ owner, repo, issue_number, body })
-              core.info(`Created comment ${data.html_url}`)
-            }
-
-      - name: Label the pull request
-        uses: actions/labeler@v5
+            echo "Greeting from the local composite action: ${{ steps.greet.outputs.greeting }}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Affected projects
         run: npx nx show projects --affected
