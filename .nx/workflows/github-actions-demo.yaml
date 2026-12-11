@@ -65,5 +65,55 @@ jobs:
         if: steps.filter.outputs.actions == 'true'
         run: echo "This step ran because .github/actions changed in this PR"
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Toolchain report
+        run: |
+          {
+            echo "## Toolchains installed by GitHub Actions on Nx Cloud CI"
+            echo
+            echo "| Action | Version |"
+            echo "| --- | --- |"
+            echo "| actions/setup-node | $(node --version) |"
+            echo "| actions/setup-python | $(python --version 2>&1) |"
+            echo "| astral-sh/setup-uv | $(uv --version) |"
+            echo "| actions/setup-go | $(go version) |"
+            echo "| oven-sh/setup-bun | bun $(bun --version) |"
+            echo "| dtolnay/rust-toolchain | $(rustc --version) |"
+            echo
+            echo "Greeting from the local composite action: ${{ steps.greet.outputs.greeting }}"
+            echo
+            echo "Run on \`$GITHUB_SHA\` for PR #${{ steps.pr.outputs.number }}."
+          } > report.md
+          cat report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment on the pull request
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: nx-cloud-ci-demo
+          path: report.md
+
+      - name: Label the pull request
+        uses: actions/labeler@v5
+
       - name: Affected projects
         run: npx nx show projects --affected
