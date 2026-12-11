@@ -1,0 +1,138 @@
+name: GitHub Actions demo
+
+on:
+  pull-requests:
+    event: PR
+    branches: [main]
+
+jobs:
+  main:
+    resource-class: docker_linux_amd64/medium
+    image: ubuntu24.04-node24.22-v3
+    workers: 2
+    init-steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Restore node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-v1
+      - name: Install
+        run: npm install
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+    steps:
+      - name: Which files changed
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            pipelines:
+              - '.nx/workflows/**'
+            actions:
+              - '.github/actions/**'
+
+      - name: Read the pull request
+        id: pr
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request
+            core.info(`PR #${pr.number}: ${pr.head.ref} -> ${pr.base.ref} at ${pr.head.sha}`)
+            core.setOutput('number', pr.number)
+
+      - name: Local composite action
+        id: greet
+        uses: ./.github/actions/greet
+        with:
+          who: Nx Cloud CI
+
+      - name: Local Node action
+        uses: ./.github/actions/report
+        with:
+          message: ${{ steps.greet.outputs.greeting }}
+
+      - name: Use the outputs
+        run: |
+          echo "PR number from github-script: ${{ steps.pr.outputs.number }}"
+          echo "Pipelines changed: ${{ steps.filter.outputs.pipelines }}"
+          echo "Actions changed: ${{ steps.filter.outputs.actions }}"
+          echo "Greeting: ${{ steps.greet.outputs.greeting }}"
+
+      - name: Only when actions changed
+        if: steps.filter.outputs.actions == 'true'
+        run: echo "This step ran because .github/actions changed in this PR"
+
+      - name: Run Python
+        run: python demo/hello.py
+
+      - name: Run a script with uv (installs rich on the fly)
+        run: uv run demo/rich_table.py
+
+      - name: Run Go
+        working-directory: demo/go
+        run: go run .
+
+      - name: Run TypeScript with Bun
+        run: bun demo/hello.ts
+
+      - name: Apply a Terraform config
+        working-directory: demo/terraform
+        run: |
+          terraform init -input=false
+          terraform apply -auto-approve -input=false
+          echo "message=$(terraform output -raw message)" >> "$GITHUB_OUTPUT"
+        id: terraform
+
+      - name: Render a Helm chart
+        run: |
+          helm create demo-chart > /dev/null
+          helm template demo ./demo-chart --set replicaCount=3 | grep -E '^kind:|replicas:'
+
+      - name: Summary
+        run: |
+          {
+            echo "## Toolchains installed by GitHub Actions on Nx Cloud CI"
+            echo
+            echo "| Action | Version |"
+            echo "| --- | --- |"
+            echo "| actions/setup-node | $(node --version) |"
+            echo "| actions/setup-python | $(python --version 2>&1) |"
+            echo "| astral-sh/setup-uv | $(uv --version) |"
+            echo "| actions/setup-go | $(go version) |"
+            echo "| oven-sh/setup-bun | bun $(bun --version) |"
+            echo "| hashicorp/setup-terraform | $(terraform version | head -1) |"
+            echo "| azure/setup-helm | helm $(helm version --short) |"
+            echo
+            echo "Terraform said: ${{ steps.terraform.outputs.message }}"
+            echo
+            echo "Greeting from the local composite action: ${{ steps.greet.outputs.greeting }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Use the toolchains on workers
+        run: npx nx run-many -t toolchain
+
+      - name: Affected projects
+        run: npx nx show projects --affected
