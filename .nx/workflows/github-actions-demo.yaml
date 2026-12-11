@@ -40,7 +40,7 @@ jobs:
         with:
           script: |
             const pr = context.payload.pull_request
-            core.info(`PR #${pr.number}: ${pr.title} (${pr.head.ref} -> ${pr.base.ref})`)
+            core.info(`PR #${pr.number}: ${pr.head.ref} -> ${pr.base.ref} at ${pr.head.sha}`)
             core.setOutput('number', pr.number)
 
       - name: Local composite action
