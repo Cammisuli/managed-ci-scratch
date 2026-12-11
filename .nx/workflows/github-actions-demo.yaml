@@ -9,6 +9,7 @@ jobs:
   main:
     resource-class: docker_linux_amd64/medium
     image: ubuntu24.04-node24.22-v3
+    workers: 2
     init-steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -129,6 +130,9 @@ jobs:
             echo
             echo "Greeting from the local composite action: ${{ steps.greet.outputs.greeting }}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Use the toolchains on workers
+        run: npx nx run-many -t toolchain
 
       - name: Affected projects
         run: npx nx show projects --affected

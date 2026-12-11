@@ -1,0 +1,12 @@
+{
+  "name": "tool-terraform",
+  "targets": {
+    "toolchain": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "echo \"[tool-terraform on $HOSTNAME]\" && cd demo/terraform && terraform init -input=false >/dev/null && terraform apply -auto-approve -input=false | tail -2 && sleep 15"
+      }
+    }
+  }
+}

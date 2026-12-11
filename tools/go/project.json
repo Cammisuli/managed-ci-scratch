@@ -1,0 +1,12 @@
+{
+  "name": "tool-go",
+  "targets": {
+    "toolchain": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "echo \"[tool-go on $HOSTNAME]\" && cd demo/go && go run . && sleep 15"
+      }
+    }
+  }
+}

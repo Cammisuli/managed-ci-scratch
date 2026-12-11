@@ -1,0 +1,12 @@
+{
+  "name": "tool-bun",
+  "targets": {
+    "toolchain": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "echo \"[tool-bun on $HOSTNAME]\" && bun demo/hello.ts && sleep 15"
+      }
+    }
+  }
+}

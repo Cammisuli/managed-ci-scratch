@@ -1,0 +1,12 @@
+{
+  "name": "tool-helm",
+  "targets": {
+    "toolchain": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "echo \"[tool-helm on $HOSTNAME]\" && helm version --short && helm create /tmp/demo-chart-$$ >/dev/null && helm template demo /tmp/demo-chart-$$ | grep -c '^kind:' && sleep 15"
+      }
+    }
+  }
+}

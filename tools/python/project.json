@@ -1,0 +1,12 @@
+{
+  "name": "tool-python",
+  "targets": {
+    "toolchain": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "echo \"[tool-python on $HOSTNAME]\" && python demo/hello.py && sleep 15"
+      }
+    }
+  }
+}
