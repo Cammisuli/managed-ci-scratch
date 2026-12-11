@@ -5,7 +5,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "echo \"[tool-bun on $HOSTNAME]\" && bun demo/hello.ts && sleep 15"
+        "command": "echo \"[tool-bun on $(hostname)]\" && bun demo/hello.ts && sleep 15"
       }
     }
   }
