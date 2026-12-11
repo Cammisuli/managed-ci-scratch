@@ -1,61 +1,64 @@
-# CLOUD-6633 verification: name-to-name artifact hand-off between jobs of one run.
+# Pipeline artifacts demo: one job uploads, two later jobs download.
 on:
-  artifacts-pushes:
+  demo-pushes:
     event: PUSH
     branches:
-      - artifacts-verify
+      - artifacts-demo
 
 jobs:
   build:
-    name: Build and upload dist
+    name: Build
     runs-on: local-small
     steps:
-      - name: Write dist
+      - name: Build the app
         run: |
-          mkdir -p dist/sub
-          echo "hello-$NX_CLOUD_SHA" > dist/a.txt
-          echo "nested" > dist/sub/b.txt
+          mkdir -p dist/assets coverage
+          echo "<h1>Hello from $NX_CLOUD_SHA</h1>" > dist/index.html
+          echo "console.log('app');" > dist/main.js
+          echo "body { margin: 0 }" > dist/assets/styles.css
+          echo "<h1>Coverage: 92%</h1>" > coverage/index.html
+          printf 'SF:src/main.ts\nLF:25\nLH:23\nend_of_record\n' > coverage/lcov.info
       - name: Upload dist
-        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
+        id: dist
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/upload-artifact/main.yaml
         with:
           name: dist
           path: dist
+      - name: Upload coverage
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/upload-artifact/main.yaml
+        with:
+          name: coverage
+          path: coverage
+      - name: Show the dist artifact
+        run: |
+          echo "artifact-id:  ${{ steps.dist.outputs.artifact-id }}"
+          echo "artifact-url: ${{ steps.dist.outputs.artifact-url }}"
 
   test:
-    name: Download dist and read it
+    name: Test
     runs-on: local-small
     needs: build
     steps:
       - name: Download dist
-        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/download-artifact/main.yaml
         with:
           name: dist
           path: dist
-      - name: List dist
-        run: find dist
-      - name: Read dist/a.txt
-        run: cat dist/a.txt
+      - name: Check dist
+        run: |
+          find dist -type f
+          cat dist/index.html
 
-  missing:
-    name: Download an artifact nobody uploaded
+  report:
+    name: Report
     runs-on: local-small
     needs: build
     steps:
-      - name: Download nope
-        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/download-artifact/main.yaml
+      - name: Download every artifact
+        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/download-artifact/main.yaml
         with:
-          name: nope
-
-  badname:
-    name: Upload with an invalid name
-    runs-on: local-small
-    steps:
-      - name: Write dist
-        run: |
-          mkdir -p dist
-          echo x > dist/a.txt
-      - name: Upload a/b
-        uses: nrwl/nx-cloud-workflows/0b59f61dd5fa868e4c23885c7b05f7ba89f766de/workflow-steps/upload-artifact/main.yaml
-        with:
-          name: a/b
-          path: dist
+          pattern: '*'
+          merge-multiple: false
+          path: all
+      - name: List artifacts
+        run: find all -type f | sort
