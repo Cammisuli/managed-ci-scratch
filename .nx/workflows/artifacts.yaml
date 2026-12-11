@@ -4,6 +4,8 @@ on:
     event: PUSH
     branches:
       - artifacts-demo
+  demo-prs:
+    event: PR
 
 jobs:
   build:
