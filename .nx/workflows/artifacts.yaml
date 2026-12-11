@@ -22,12 +22,12 @@ jobs:
           printf 'SF:src/main.ts\nLF:25\nLH:23\nend_of_record\n' > coverage/lcov.info
       - name: Upload dist
         id: dist
-        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/upload-artifact/main.yaml
+        uses: nx-cloud/upload-artifact@d4e1427b866fe12acf458d35fad43f106d303444
         with:
           name: dist
           path: dist
       - name: Upload coverage
-        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/upload-artifact/main.yaml
+        uses: nx-cloud/upload-artifact@d4e1427b866fe12acf458d35fad43f106d303444
         with:
           name: coverage
           path: coverage
@@ -42,7 +42,7 @@ jobs:
     needs: build
     steps:
       - name: Download dist
-        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/download-artifact/main.yaml
+        uses: nx-cloud/download-artifact@d4e1427b866fe12acf458d35fad43f106d303444
         with:
           name: dist
           path: dist
@@ -57,7 +57,7 @@ jobs:
     needs: build
     steps:
       - name: Download every artifact
-        uses: nrwl/nx-cloud-workflows/d4e1427b866fe12acf458d35fad43f106d303444/workflow-steps/download-artifact/main.yaml
+        uses: nx-cloud/download-artifact@d4e1427b866fe12acf458d35fad43f106d303444
         with:
           pattern: '*'
           merge-multiple: false
