@@ -1,7 +1,8 @@
 name: GitHub Actions demo
 
 on:
-  pull_request:
+  pull-requests:
+    event: PR
     branches: [main]
 
 jobs:
