@@ -23,6 +23,25 @@ jobs:
           key: node-modules-v1
       - name: Install
         run: npm install
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
     steps:
       - name: Which files changed
         id: filter
@@ -64,31 +83,6 @@ jobs:
       - name: Only when actions changed
         if: steps.filter.outputs.actions == 'true'
         run: echo "This step ran because .github/actions changed in this PR"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v6
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.23'
-          cache: false
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_wrapper: false
-
-      - name: Set up Helm
-        uses: azure/setup-helm@v4
 
       - name: Run Python
         run: python demo/hello.py
