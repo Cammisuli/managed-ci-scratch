@@ -1,0 +1,10 @@
+name: Report
+description: A local Node action with a post step
+inputs:
+  message:
+    description: What to report
+    required: true
+runs:
+  using: node24
+  main: index.js
+  post: post.js
