@@ -1,0 +1,28 @@
+name: Proof 16695
+
+on:
+  pull-requests:
+    event: PR
+    branches: [main]
+
+jobs:
+  main:
+    resource-class: docker_linux_amd64/medium
+    image: ubuntu24.04-node24.22-v3
+    init-steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+    steps:
+      - name: Rust versions
+        run: rustc --version && cargo --version
+
+      - name: Local composite action with continue-on-error
+        uses: ./.github/actions/flaky
+
+      - name: Sticky PR comment
+        continue-on-error: true
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          message: hello

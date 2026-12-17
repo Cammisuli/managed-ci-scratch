@@ -1,0 +1,13 @@
+name: Flaky
+description: A local composite action whose first step fails with continue-on-error
+runs:
+  using: composite
+  steps:
+    - id: flaky
+      shell: bash
+      continue-on-error: true
+      run: |
+        echo "this step fails on purpose"
+        exit 1
+    - shell: bash
+      run: echo "outcome=${{ steps.flaky.outcome }} conclusion=${{ steps.flaky.conclusion }}"
